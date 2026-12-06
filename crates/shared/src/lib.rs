@@ -6,6 +6,7 @@
 //! so bump [`PROTOCOL_VERSION`] when you do.
 #![forbid(unsafe_code)]
 
+pub mod devices;
 pub mod event;
 pub mod protocol;
 

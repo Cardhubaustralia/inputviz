@@ -8,6 +8,7 @@
 use std::f64::consts::TAU;
 use std::time::Duration;
 
+use shared::devices::{DeviceInfo, DeviceKind, DevicesSnapshot, KeyboardDetails};
 use shared::{InputEvent, MouseButton};
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -132,6 +133,48 @@ fn script() -> Vec<Step> {
     s.extend(tap("Escape", 120));
     s.push(wait(600));
     s
+}
+
+/// Device list shown in settings while simulating, so the UI has something
+/// realistic to display on any OS.
+pub fn devices_snapshot() -> DevicesSnapshot {
+    let details = KeyboardDetails {
+        kb_type: 4,
+        kb_subtype: 0,
+        mode: 1,
+        function_keys: 12,
+        indicators: 3,
+        total_keys: 104,
+    };
+    let suggestion = crate::device::suggest_layout(&details, false);
+    DevicesSnapshot {
+        source: "simulated".into(),
+        devices: vec![
+            DeviceInfo {
+                id: "SIMULATED_KEYBOARD".into(),
+                name: "Simulated keyboard".into(),
+                kind: DeviceKind::Keyboard,
+                vendor_id: None,
+                product_id: None,
+                is_virtual: true,
+                keyboard: Some(details),
+                suggested_layout: Some(suggestion),
+            },
+            DeviceInfo {
+                id: "SIMULATED_MOUSE".into(),
+                name: "Simulated mouse".into(),
+                kind: DeviceKind::Mouse,
+                vendor_id: None,
+                product_id: None,
+                is_virtual: true,
+                keyboard: None,
+                suggested_layout: None,
+            },
+        ],
+        active_keyboard: Some("SIMULATED_KEYBOARD".into()),
+        active_mouse: Some("SIMULATED_MOUSE".into()),
+        iso_language: false,
+    }
 }
 
 /// Run the simulator until the receiving side of `tx` is dropped.
