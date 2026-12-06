@@ -5,8 +5,8 @@ inputviz reads your input with the **Windows Raw Input API**, serves an overlay
 page on your own computer, and you add that page to **OBS as a Browser
 Source**. Nothing is drawn into, injected into or attached to your game.
 
-> **Status:** early development (Milestone 1 of 5). The server, WebSocket
-> protocol and `--simulate` mode work; real Raw Input capture, the full
+> **Status:** early development (Milestone 2 of 5). Raw Input capture,
+> device detection, the server and `--simulate` mode work; the full
 > keyboard/mouse renderer, themes and the settings UI are in progress. See
 > [Roadmap](#roadmap).
 
@@ -126,8 +126,15 @@ settings page.
 **Interact** or **Refresh**. The overlay intentionally shows nothing while
 it can't reach inputviz, and reconnects on its own.
 
-**Keyboard not detected / wrong layout**: arrives with Milestone 2/4 (layout
-auto-detect, "Learn my keyboard", manual override).
+**Keyboard not detected / wrong layout**: the settings page lists every
+keyboard Windows reports, which one is active, and the suggested layout.
+Many keyboards report a generic key count, so inputviz falls back to
+full-size when unsure. A manual override and "Learn my keyboard" arrive in
+Milestone 4. If keys from a remote-desktop or macro tool are missing, that's
+the default filter for virtual devices.
+
+**Keys stay lit after Win+L / unplugging**: shouldn't happen (held keys are
+released on session lock and device removal). Please report it if it does.
 
 **"forbidden" in the browser**: open the page via `127.0.0.1` or
 `localhost`, not your PC's network name or IP (that's the anti-snooping
@@ -136,7 +143,7 @@ guard; see Safety).
 ## Roadmap
 
 1. ✅ Skeleton: workspace, CI, `--simulate`, server + WebSocket
-2. Raw Input keyboard/mouse capture, device enumeration
+2. ✅ Raw Input keyboard/mouse capture, device enumeration
 3. Overlay rendering: layouts, mouse + movement sectors, themes, URL params
 4. Settings UI, config, theme import/export, tray, hotkeys, privacy pause
 5. Optional on-screen native overlay window, polish, first release

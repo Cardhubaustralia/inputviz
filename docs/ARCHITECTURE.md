@@ -26,10 +26,16 @@
 
 ## Threads and tasks
 
-- **Raw Input thread** (Windows, M2): a dedicated OS thread owns a hidden
-  message-only window and pumps messages. `WM_INPUT` is decoded into
-  `InputEvent`s and sent on an unbounded `tokio::sync::mpsc` channel
-  (`send` is non-blocking, so the message pump never waits on async code).
+- **Raw Input thread** (Windows, `input-core/src/win32.rs`): a dedicated OS
+  thread owns a hidden message-only window and pumps messages. `WM_INPUT`
+  packets go through the device filter, then the platform-independent
+  `KeyboardDecoder` / `MouseDecoder`, and the resulting `InputEvent`s are
+  sent on an unbounded `tokio::sync::mpsc` channel (`send` is non-blocking,
+  so the message pump never waits on async code). The thread also handles
+  `WM_INPUT_DEVICE_CHANGE` (re-enumerate devices; on removal send
+  `ReleaseAll`) and `WM_WTSSESSION_CHANGE` (on lock send `ReleaseAll`). It
+  writes the device list and the active keyboard/mouse into a shared
+  `DevicesSnapshot`, which the server exposes at `GET /api/devices`.
 - **Pipeline task**: owns the `Aggregator`. Key and button changes are
   broadcast immediately; auto-repeat is dropped by tracking held state.
   Motion and wheel are summed and flushed every 8.33 ms (~120 Hz), only when
@@ -51,9 +57,36 @@ Server → client JSON text frames, each with a `type`:
 | `motion` | `dx`, `dy` (device counts), `wheelX`, `wheelY` (120 per notch, +Y away from user) | per ~120 Hz frame with movement |
 | `paused` | `paused` | privacy pause toggled; clients must clear all state |
 
+REST: `GET /api/health`, `GET /api/devices` (`DevicesSnapshot` from
+`shared::devices`, camelCase JSON).
+
 Clients send nothing yet. Settings-changed notifications are added in M4.
 Bump `PROTOCOL_VERSION` in `shared` and in `web/common/connection.js` on any
 breaking change.
+
+## Keyboard decoding
+
+Keys are identified by set-1 scancode + E0 flag (physical position), mapped
+to `KeyboardEvent.code`-style ids in `input-core/src/keymap.rs`. Quirk
+handling (Pause's E1 sequence, NumLock without E0, fake shifts around the nav
+keys with NumLock on, PrintScreen/SysRq, overrun and VKey 0xFF packets,
+scancode-0 VKey fallback) lives in `input-core/src/keyboard.rs`, with a test
+for each case.
+
+## Devices
+
+`input-core/src/device.rs`:
+
+- **Stable id**: the hardware segment of the device path
+  (`VID_046D&PID_C33F&MI_00`), uppercased, without the port-specific
+  instance part. Saved per-keyboard layouts (M4) are keyed by it.
+- **Layout heuristic**: from `dwNumberOfKeysTotal` (≥104 full, 87–88 TKL,
+  82–86 75%, 58–68 60%), falling back to full-size with `confident: false`
+  for generic values (101/102, 264, 0). ANSI vs ISO comes from the input
+  language (`GetKeyboardLayout`).
+- **LayoutLearner**: suggests a layout from keys the user presses (UI in M4).
+- **CaptureFilter**: ignore virtual (RDP) devices by default; optionally
+  ignore injected input or restrict to one keyboard/mouse.
 
 ## Web pages
 
