@@ -1,0 +1,21 @@
+html, body {
+  margin: 0;
+  background: transparent; /* required for OBS Browser Source */
+  overflow: hidden;
+  font: 600 18px/1.2 system-ui, sans-serif;
+  color: #f2f2f2;
+}
+#root { display: flex; gap: 16px; align-items: center; padding: 12px; }
+#keys { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; min-width: 200px; }
+.chip {
+  padding: 8px 12px; border-radius: 6px;
+  background: #1b1b1f; border: 2px solid #ffd400; color: #ffd400;
+  text-shadow: 0 1px 2px #000;
+}
+#mouse { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#buttons { display: flex; gap: 4px; min-height: 22px; }
+.btn { padding: 2px 6px; border-radius: 4px; background: #e8322b; font-size: 12px; }
+.ring { fill: rgba(0,0,0,.35); stroke: #555; stroke-width: 2; }
+#vector { stroke: #ffd400; stroke-width: 4; stroke-linecap: round; }
+#dot { fill: #ffd400; }
+#wheel { min-height: 22px; font-size: 14px; }
