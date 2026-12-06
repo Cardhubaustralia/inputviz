@@ -11,8 +11,23 @@ shared.workspace = true
 tokio = { workspace = true }
 tracing.workspace = true
 
-# Win32 FFI is added in Milestone 2 (Raw Input). Only this crate may use
-# `unsafe`, and only inside its `win32` module.
+# Win32 FFI. Only this crate may use `unsafe`, and only inside its `win32`
+# module. Feature list kept minimal on purpose: it documents exactly which
+# API areas we touch (see docs/SAFETY.md).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_LibraryLoader",
+    "Win32_System_RemoteDesktop",
+    "Win32_Devices_HumanInterfaceDevice",
+    "Win32_Storage_FileSystem",
+    "Win32_Security",
+    # Only for the WNDCLASSEXW struct definition (hbrBackground field).
+    "Win32_Graphics_Gdi",
+] }
 
 # Not `lints.workspace = true`: the workspace forbids unsafe_code outright,
 # which cannot be relaxed per-module. Here it is `deny`, and the one Win32 FFI

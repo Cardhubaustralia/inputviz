@@ -3,6 +3,7 @@
 //! Routes:
 //! * `GET /overlay`, `GET /settings`: the two web pages (embedded in the binary).
 //! * `GET /ws`: WebSocket stream of [`ServerMessage`]s.
+//! * `GET /api/devices`: keyboards/mice, active keyboard, layout suggestions.
 //! * `GET /api/health`: `{"app":"inputviz","version":...}`, used by the
 //!   single-instance check.
 //! * Everything else under `/` is looked up in the embedded `web/` folder,
@@ -26,6 +27,7 @@ use axum::response::{IntoResponse, Redirect};
 use axum::routing::get;
 use axum::{middleware, Json, Router};
 use futures_util::{SinkExt, StreamExt};
+use shared::devices::{DevicesSnapshot, SharedDevices};
 use shared::{ServerMessage, APP_NAME, PROTOCOL_VERSION};
 use tokio::net::TcpListener;
 use tokio::sync::{broadcast, watch};
@@ -42,6 +44,7 @@ pub struct ServerState {
 struct Inner {
     tx: broadcast::Sender<ServerMessage>,
     paused: watch::Receiver<bool>,
+    devices: SharedDevices,
     guard: guard::GuardConfig,
 }
 
@@ -51,10 +54,16 @@ impl ServerState {
     pub fn new(
         tx: broadcast::Sender<ServerMessage>,
         paused: watch::Receiver<bool>,
+        devices: SharedDevices,
         guard: guard::GuardConfig,
     ) -> Self {
         Self {
-            inner: Arc::new(Inner { tx, paused, guard }),
+            inner: Arc::new(Inner {
+                tx,
+                paused,
+                devices,
+                guard,
+            }),
         }
     }
 
@@ -71,6 +80,7 @@ pub fn router(state: ServerState) -> Router {
         .route("/settings", get(static_files::settings_page))
         .route("/ws", get(ws_handler))
         .route("/api/health", get(health))
+        .route("/api/devices", get(devices))
         .route("/assets/{*path}", get(static_files::asset_file))
         .fallback(get(static_files::web_file))
         .layer(middleware::from_fn_with_state(
@@ -103,6 +113,14 @@ async fn health() -> Json<Health> {
         app: APP_NAME.into(),
         version: env!("CARGO_PKG_VERSION").into(),
     })
+}
+
+async fn devices(State(state): State<ServerState>) -> Json<DevicesSnapshot> {
+    let snap = match state.inner.devices.read() {
+        Ok(s) => s.clone(),
+        Err(poisoned) => poisoned.into_inner().clone(),
+    };
+    Json(snap)
 }
 
 async fn ws_handler(ws: WebSocketUpgrade, State(state): State<ServerState>) -> impl IntoResponse {

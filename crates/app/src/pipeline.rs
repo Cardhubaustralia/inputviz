@@ -22,6 +22,7 @@ pub async fn run(
     mut paused: watch::Receiver<bool>,
 ) {
     let mut agg = Aggregator::new();
+    let mut emitted = Vec::new();
     let mut tick = tokio::time::interval(FRAME_INTERVAL);
     tick.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut is_paused = *paused.borrow_and_update();
@@ -32,7 +33,8 @@ pub async fn run(
         tokio::select! {
             ev = events.recv(), if events_open => match ev {
                 Some(ev) if !is_paused => {
-                    if let Some(msg) = agg.push(ev) {
+                    agg.push(ev, &mut emitted);
+                    for msg in emitted.drain(..) {
                         // No receivers is fine: nobody is watching.
                         let _ = out.send(msg);
                     }
