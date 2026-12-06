@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Check tag matches crate version
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          ver=$(cargo metadata --no-deps --format-version 1 \
+            | python -c "import sys,json; print([p['version'] for p in json.load(sys.stdin)['packages'] if p['name']=='inputviz'][0])")
+          if [ "$tag" != "$ver" ]; then
+            echo "Tag v$tag does not match crates/app version $ver" >&2
+            exit 1
+          fi
+      - name: Test
+        run: cargo test --workspace
+      - name: Build
+        run: cargo build --release -p inputviz
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/inputviz.exe dist/inputviz.exe
+          $hash = (Get-FileHash dist/inputviz.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  inputviz.exe" | Out-File -Encoding ascii dist/inputviz.exe.sha256
+          Get-Content dist/inputviz.exe.sha256
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            dist/inputviz.exe
+            dist/inputviz.exe.sha256

@@ -1,0 +1,37 @@
+name: Theme submission
+description: Share a theme to include as a built-in
+labels: ["theme"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Theme name
+      placeholder: "ocean-breeze"
+    validations:
+      required: true
+  - type: textarea
+    id: json
+    attributes:
+      label: Theme JSON
+      description: Paste the theme file, or attach it below.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag an image here.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Assets & licensing
+      options:
+        - label: Fonts are OFL or similarly permissive, and license files are included
+          required: true
+        - label: No official game logos, fonts or artwork are used
+          required: true
+        - label: I agree to license this theme under the project's MIT license
+          required: true
