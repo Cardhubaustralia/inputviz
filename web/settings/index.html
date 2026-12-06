@@ -26,6 +26,28 @@
       <iframe id="preview" title="Overlay preview" src="/overlay"></iframe>
     </section>
     <section>
+      <h2>Keyboard &amp; mouse</h2>
+      <dl>
+        <dt>Input source</dt><dd id="source">–</dd>
+        <dt>Active keyboard</dt><dd id="active-keyboard">–</dd>
+        <dt>Suggested layout</dt><dd id="suggested-layout">–</dd>
+        <dt>Active mouse</dt><dd id="active-mouse">–</dd>
+      </dl>
+      <details>
+        <summary>All devices (<span id="device-count">0</span>)</summary>
+        <table class="devices">
+          <thead><tr><th>Name</th><th>Type</th><th>Id</th><th>Keys</th><th></th></tr></thead>
+          <tbody id="device-rows"></tbody>
+        </table>
+      </details>
+      <p class="hint">Layout picker, "Learn my keyboard" and per-keyboard saving arrive in Milestone 4.</p>
+    </section>
+    <section>
+      <h2>Live input</h2>
+      <p class="hint">What the overlay receives right now. Shown here only, never stored.</p>
+      <div id="live" class="live"></div>
+    </section>
+    <section>
       <h2>Connection</h2>
       <dl>
         <dt>Server version</dt><dd id="version">–</dd>

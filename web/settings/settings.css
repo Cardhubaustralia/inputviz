@@ -17,3 +17,12 @@ iframe { color-scheme: normal; /* must match the overlay page or Chrome paints i
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
 dt { color: #9a9aa5; }
 dd { margin: 0; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: #9a9aa5; }
+table.devices { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+table.devices th, table.devices td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #2a2a31; }
+table.devices td.id { font-family: ui-monospace, monospace; color: #9a9aa5; word-break: break-all; }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #2a2a31; margin-left: 4px; }
+.tag.active { background: #1f5130; color: #9be3b0; }
+.live { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; font-family: ui-monospace, monospace; font-size: 13px; }
+.live span { background: #0e0e10; border: 1px solid #3a3a44; padding: 3px 8px; border-radius: 4px; }
