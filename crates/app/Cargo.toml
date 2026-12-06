@@ -1,0 +1,36 @@
+[package]
+name = "inputviz"
+description = "Keyboard and mouse input overlay for OBS (Browser Source), using Windows Raw Input."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+default-run = "inputviz"
+
+[lib]
+name = "inputviz_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "inputviz"
+path = "src/main.rs"
+
+[dependencies]
+shared.workspace = true
+input-core.workspace = true
+overlay-server.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+webbrowser = "1"
+
+[dev-dependencies]
+tokio-tungstenite.workspace = true
+futures-util.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
