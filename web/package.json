@@ -6,6 +6,6 @@
     "typecheck": "tsc -p jsconfig.json"
   },
   "devDependencies": {
-    "typescript": "~5.9.0"
+    "typescript": "~7.0.2"
   }
 }
