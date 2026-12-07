@@ -53,4 +53,7 @@ pub enum InputEvent {
         dx: i32,
         dy: i32,
     },
+    /// Release every held key and button. Sent by the capture layer when
+    /// key-up events can no longer arrive (session locked, device removed).
+    ReleaseAll,
 }

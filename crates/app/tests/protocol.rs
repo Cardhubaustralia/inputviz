@@ -153,3 +153,20 @@ async fn second_instance_is_detected() {
     ));
     core.shutdown();
 }
+
+#[tokio::test]
+async fn devices_endpoint_reports_simulated_devices() {
+    let core = start(local_listener().await, InputSource::Simulated, false).unwrap();
+    let host = format!("127.0.0.1:{}", core.addr.port());
+    let resp = raw_get(core.addr, "/api/devices", &host).await;
+    assert!(resp.starts_with("HTTP/1.1 200"), "{resp}");
+    let body = resp.split("\r\n\r\n").nth(1).unwrap();
+    let json: Value = serde_json::from_str(body).unwrap();
+    assert_eq!(json["source"], "simulated");
+    assert_eq!(json["activeKeyboard"], "SIMULATED_KEYBOARD");
+    let kb = &json["devices"][0];
+    assert_eq!(kb["kind"], "keyboard");
+    assert_eq!(kb["keyboard"]["totalKeys"], 104);
+    assert_eq!(kb["suggestedLayout"]["layout"], "full-104-ansi");
+    core.shutdown();
+}

@@ -19,7 +19,11 @@ touched: nothing is loaded into it, drawn into it, or read from it.
 |---|---|
 | `RegisterRawInputDevices` with `RIDEV_INPUTSINK` (and `RIDEV_DEVNOTIFY`) | Receive keyboard/mouse input while another window (the game) has focus, plus device plug/unplug notifications. Registered on our own message-only window. |
 | `GetRawInputData` | Read each `WM_INPUT` packet (scancode, flags, mouse deltas, buttons, wheel). |
-| `GetRawInputDeviceList`, `GetRawInputDeviceInfoW` | List keyboards/mice and read their name and key counts, for layout auto-detect. |
+| `GetRawInputDeviceList`, `GetRawInputDeviceInfoW` | List keyboards/mice and read their device path and key counts, for layout auto-detect. |
+| `CreateFileW` on a keyboard/mouse's **own HID device path, with zero access rights**, then `HidD_GetProductString` and `CloseHandle` | Read the device's friendly name (e.g. "G915 TKL"). Zero access rights only allow attribute queries; nothing is read from or written to the device. |
+| `WTSRegisterSessionNotification` | Learn when Windows locks (Win+L), so keys held at that moment are released on the overlay; their key-ups never arrive. |
+| `GetSystemMetrics` | Screen size, to scale absolute-position devices (pen tablets, remote desktop). |
+| `CreateWindowExW(…, HWND_MESSAGE, …)`, `GetMessageW`, `DispatchMessageW` | The hidden message-only window that receives `WM_INPUT`. It's never shown and receives no broadcasts. |
 | `GetKeyboardType`, `GetKeyboardLayout` | Guess ANSI vs ISO layout. Reads system settings only. |
 | `RegisterHotKey` | Global hotkeys (privacy pause, toggle overlay). |
 | `GetForegroundWindow`, `GetWindowTextW` | **Only if you enable it** (off by default): read the foreground window's *title* to show input only while it matches your list. Nothing else about that window or its process is read. |
