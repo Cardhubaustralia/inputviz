@@ -1,0 +1,27 @@
+[package]
+name = "input-core"
+description = "Input capture for inputviz: Windows Raw Input, a simulator, and event aggregation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+shared.workspace = true
+tokio = { workspace = true }
+tracing.workspace = true
+
+# Win32 FFI is added in Milestone 2 (Raw Input). Only this crate may use
+# `unsafe`, and only inside its `win32` module.
+
+# Not `lints.workspace = true`: the workspace forbids unsafe_code outright,
+# which cannot be relaxed per-module. Here it is `deny`, and the one Win32 FFI
+# module opts in with a documented `#![allow(unsafe_code)]`.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

@@ -1,0 +1,11 @@
+{
+  "name": "inputviz-web",
+  "private": true,
+  "description": "Overlay and settings pages for inputviz. Plain ES modules, typechecked with tsc --checkJs; no bundler.",
+  "scripts": {
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.0"
+  }
+}

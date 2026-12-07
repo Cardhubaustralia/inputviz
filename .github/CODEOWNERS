@@ -1,0 +1,6 @@
+# Every PR requests review from the code owners.
+# TODO: replace with both maintainers' GitHub usernames, e.g.
+# *   @maintainer-one @maintainer-two
+# Safety-critical code: changes here need extra care (see docs/SAFETY.md).
+# /crates/input-core/  @maintainer-one @maintainer-two
+# /crates/overlay-server/src/guard.rs  @maintainer-one @maintainer-two

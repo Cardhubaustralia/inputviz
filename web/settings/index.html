@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>inputviz settings</title>
+  <link rel="stylesheet" href="/settings/settings.css">
+</head>
+<body>
+  <header>
+    <h1>inputviz</h1>
+    <span id="status" class="status off">disconnected</span>
+  </header>
+  <main>
+    <section>
+      <h2>Add to OBS</h2>
+      <p>Add a <strong>Browser Source</strong> with this URL:</p>
+      <div class="row">
+        <code id="obs-url"></code>
+        <button id="copy" type="button">Copy</button>
+      </div>
+      <p class="hint">Full settings (themes, layouts, mouse options, hotkeys) arrive in Milestone 4.</p>
+    </section>
+    <section>
+      <h2>Preview</h2>
+      <iframe id="preview" title="Overlay preview" src="/overlay"></iframe>
+    </section>
+    <section>
+      <h2>Connection</h2>
+      <dl>
+        <dt>Server version</dt><dd id="version">–</dd>
+        <dt>Privacy pause</dt><dd id="paused">–</dd>
+        <dt>Messages received</dt><dd id="count">0</dd>
+      </dl>
+    </section>
+  </main>
+  <script type="module" src="/settings/settings.js"></script>
+</body>
+</html>

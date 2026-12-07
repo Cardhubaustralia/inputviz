@@ -1,0 +1,52 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! **Never paste anything you typed** (logs don't contain keystrokes, but double-check).
+        For privacy/security issues, use Security → Report a vulnerability instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start inputviz
+        2. Add Browser Source with URL ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: inputviz version
+      placeholder: "0.1.0 (from the settings page or `inputviz --version`)"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 23H2"
+  - type: input
+    id: obs
+    attributes:
+      label: OBS version (if relevant)
+  - type: input
+    id: hardware
+    attributes:
+      label: Keyboard / mouse model (if input-related)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: Run with `INPUTVIZ_LOG=debug` from a terminal and paste the relevant part.
+      render: text
