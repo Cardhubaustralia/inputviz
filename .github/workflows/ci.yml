@@ -36,7 +36,7 @@ jobs:
       - name: Build release
         run: cargo build --release -p inputviz
       - name: Upload build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: inputviz-${{ github.sha }}
           path: target/release/inputviz.exe
